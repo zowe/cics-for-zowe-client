@@ -967,7 +967,7 @@
     "webpack-dev-server": "^6.0.0",
     "webpack-manifest-plugin": "^5.0.1",
     "webpack-node-externals": "^3.0.0",
-    "adm-zip": "^0.5.16"
+    "adm-zip": "^0.6.1"
   },
   "dependencies": {
     "@vscode-elements/react-elements": "^1.15.1",
