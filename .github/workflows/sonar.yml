@@ -31,7 +31,7 @@ jobs:
 
       - name: Update Dependencies
         id: npm-update
-        uses: zowe-actions/octorelease/script@e4c509e08c4dfca0186571e937c605284a50de06 # v1
+        uses: zowe-actions/octorelease/script@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
         with:
           config-dir: .github
           script: npmUpdate
@@ -41,7 +41,7 @@ jobs:
         run: npm run build
 
       - name: SonarCloud Scan
-        uses: sonarsource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
+        uses: sonarsource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
