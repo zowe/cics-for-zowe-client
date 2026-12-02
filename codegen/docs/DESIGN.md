@@ -400,7 +400,7 @@ Action entry in spec
 ```
 User         Generator      Specification    Templates     FileSystem
  │               │                │              │              │
- │ npm run       │                │              │              │
+ │ pnpm run       │                │              │              │
  │ generate      │                │              │              │
  ├──────────────▶│                │              │              │
  │               │ Load & Parse   │              │              │
@@ -458,7 +458,7 @@ User         Generator      Specification    Templates     FileSystem
 }
 ```
 
-2. Run `npm run generate`.
+2. Run `pnpm run generate`.
 
 Generated SDK files:
 - `packages/sdk/src/resources/NewResource.ts`
@@ -495,7 +495,7 @@ Generated SDK files:
 "actions": ["ENABLE", "DISABLE", "REFRESH"]
 ```
 
-3. Run `npm run generate`.
+3. Run `pnpm run generate`.
 
 ### Adding a New Shared Option
 
@@ -516,7 +516,7 @@ Generated SDK files:
 
 2. Reference it by name in an action's `options` array.
 
-3. Run `npm run generate`.
+3. Run `pnpm run generate`.
 
 ### Adding a New Template
 

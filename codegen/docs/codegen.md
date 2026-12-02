@@ -2,9 +2,9 @@
 
 ## Quick Start
 
-1. Install dependencies: `npm install` (inside `codegen/`)
-2. Generate code: `npm run generate`
-3. Verify changes: `npm run check-generated`
+1. Install dependencies: `pnpm install` (inside `codegen/`)
+2. Generate code: `pnpm run generate`
+3. Verify changes: `pnpm run check:generated`
 
 The generator reads `resourceSpecification.json` and produces SDK files, CLI files, utility files, and test files using Handlebars templates.
 
@@ -48,7 +48,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 ## Prerequisites
 
 - **Node.js**: Version 18 or higher
-- **npm**: For package management
+- **pnpm**: For package management
 - **TypeScript**: Knowledge helpful for understanding generated code
 - **Git**: For version control and CI integration
 
@@ -70,7 +70,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 
 1. **Modify Specification**: Edit `resourceSpecification.json` to add or modify resources, actions, or options
 2. **Validate**: The JSON schema automatically validates your changes
-3. **Generate Code**: Run `npm run generate` to create files
+3. **Generate Code**: Run `pnpm run generate` to create files
 4. **Review Changes**: Check the generated files in `packages/sdk/src/` and `packages/cli/src/`
 5. **Test**: Run tests to ensure generated code works correctly
 6. **Commit**: Commit both the specification and the generated files together
@@ -81,7 +81,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 2. Specify the resource identifier (name, aliases, primary key, etc.)
 3. List actions for the resource (reference shared actions or define inline)
 4. Optionally add `additionalOptions` to include extra properties in the Parms interface
-5. Run `npm run generate`
+5. Run `pnpm run generate`
 
 **Example — Program resource with ENABLE/DISABLE and a `csdGroup` option:**
 
@@ -136,13 +136,13 @@ The `snakeKey` and `constantName` fields let you control constant naming when th
 
 1. Define the action in the `actions` section with an identifier, description, verbs, and options
 2. Reference it by name in any relevant resource's `actions` array
-3. Run `npm run generate`
+3. Run `pnpm run generate`
 
 ### Modifying Options
 
 1. Update the option definition in the `options` section
 2. Changes automatically propagate to all actions that reference that option
-3. Run `npm run generate`
+3. Run `pnpm run generate`
 
 ---
 
@@ -202,7 +202,7 @@ The top-level group definition template hardcodes `[LocalFileDefinition, UrimapD
 
 The CI pipeline verifies that generated files are up to date:
 
-1. CI runs `npm run check-generated`
+1. CI runs `pnpm run check:generated`
 2. The script regenerates all files and compares them to the committed versions
 3. The check fails if any differences are found
 
@@ -211,7 +211,7 @@ This prevents manual edits to generated files and ensures the specification and 
 ### Git Workflow
 
 1. Modify `resourceSpecification.json`
-2. Run `npm run generate` locally
+2. Run `pnpm run generate` locally
 3. Review changes with `git diff`
 4. Commit specification and generated files together
 5. Push — CI verifies they match
@@ -220,7 +220,7 @@ This prevents manual edits to generated files and ensures the specification and 
 
 - Never manually edit files marked `⚠️ GENERATED FILE - DO NOT EDIT MANUALLY`
 - Always commit specification and generated files in the same commit
-- Run `npm run check-generated` before pushing
+- Run `pnpm run check:generated` before pushing
 
 ---
 
@@ -243,7 +243,7 @@ This prevents manual edits to generated files and ensures the specification and 
 - Ensure generated files were committed alongside the specification
 - Verify you are using the same Node.js version as CI
 - Check for platform line-ending differences (CRLF vs LF)
-- Run `npm run check-generated` locally to reproduce the failure
+- Run `pnpm run check:generated` locally to reproduce the failure
 
 ### Template rendering errors
 
