@@ -16,29 +16,29 @@ The generator currently owns code in two packages:
 
 ### SDK Package (`packages/sdk`)
 
-| Generated File | Template |
-|---|---|
-| `src/resources/<Resource>.ts` | `sdk/resource.file.hbs` |
-| `src/resources/index.ts` | `sdk/resource.index.hbs` |
-| `src/doc/I<Resource>Parms.ts` | `sdk/parms.interface.hbs` |
-| `src/doc/index.ts` | `sdk/doc.index.hbs` |
-| `src/utils/ResourceActions.ts` | `sdk/utils.resourceactions.hbs` |
-| `src/utils/index.ts` | `sdk/utils.index.hbs` |
-| `src/constants.ts` | `sdk/constants.hbs` |
+| Generated File                                                 | Template                           |
+| -------------------------------------------------------------- | ---------------------------------- |
+| `src/resources/<Resource>.ts`                                  | `sdk/resource.file.hbs`            |
+| `src/resources/index.ts`                                       | `sdk/resource.index.hbs`           |
+| `src/doc/I<Resource>Parms.ts`                                  | `sdk/parms.interface.hbs`          |
+| `src/doc/index.ts`                                             | `sdk/doc.index.hbs`                |
+| `src/utils/ResourceActions.ts`                                 | `sdk/utils.resourceactions.hbs`    |
+| `src/utils/index.ts`                                           | `sdk/utils.index.hbs`              |
+| `src/constants.ts`                                             | `sdk/constants.hbs`                |
 | `__tests__/__unit__/<action>/<action>.<resource>.unit.test.ts` | `tests/sdk.resource.unit.test.hbs` |
 
 ### CLI Package (`packages/cli`)
 
-| Generated File | Template |
-|---|---|
-| `src/common/<Resource>Handler.ts` | `cli/resource.handler.hbs` (Pattern A only) |
-| `src/<group>/<Group>.definition.ts` | `cli/group.definition.hbs` |
-| `src/<group>/<resourceDir>/<Resource>.definition.ts` | `cli/resource.definition.hbs` |
-| `src/<group>/<resourceDir>/<Resource>.handler.ts` | `cli/resource.handler.hbs` (Pattern B only) |
-| `src/-strings-/en.ts` | `cli/en.ts.hbs` |
+| Generated File                                                                | Template                                                      |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `src/common/<Resource>Handler.ts`                                             | `cli/resource.handler.hbs` (Pattern A only)                   |
+| `src/<group>/<Group>.definition.ts`                                           | `cli/group.definition.hbs`                                    |
+| `src/<group>/<resourceDir>/<Resource>.definition.ts`                          | `cli/resource.definition.hbs`                                 |
+| `src/<group>/<resourceDir>/<Resource>.handler.ts`                             | `cli/resource.handler.hbs` (Pattern B only)                   |
+| `src/-strings-/en.ts`                                                         | `cli/en.ts.hbs`                                               |
 | `__tests__/__unit__/<group>/<resourceDir>/<Resource>.definition.unit.test.ts` | `tests/cli.resource.definition.unit.test.hbs` (Pattern A + B) |
-| `__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts` | `tests/cli.shared.handler.unit.test.hbs` (Pattern A only) |
-| `__tests__/__unit__/<group>/<Group>.definition.unit.test.ts` | `tests/cli.group.definition.unit.test.hbs` |
+| `__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts`    | `tests/cli.shared.handler.unit.test.hbs` (Pattern A only)     |
+| `__tests__/__unit__/<group>/<Group>.definition.unit.test.ts`                  | `tests/cli.group.definition.unit.test.hbs`                    |
 
 Pattern A (`useSharedHandler: true`) — definition points at the shared `<Resource>Handler` in `src/common/`; no per-action handler file is generated. One shared handler handles all actions for the resource.
 Pattern B — definition and handler are co-located in the same subdirectory.
@@ -47,7 +47,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 
 ## Prerequisites
 
-- **Node.js**: Version 18 or higher
+- **Node.js**: Version 22.15.0 or higher
 - **pnpm**: For package management
 - **TypeScript**: Knowledge helpful for understanding generated code
 - **Git**: For version control and CI integration
@@ -104,6 +104,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 ```
 
 This generates:
+
 - `packages/sdk/src/resources/Program.ts` with `enableProgram()` and `disableProgram()`
 - `packages/sdk/src/doc/IProgramParms.ts` with `csdGroup` in the interface
 - Unit tests for both operations
@@ -168,10 +169,10 @@ Validates the specification: required fields, data types, reference validity.
 
 Reads the specification, derives additional properties, renders Handlebars templates, and writes files to the SDK and CLI packages. Key derivation examples:
 
-| Input | Derived |
-|---|---|
-| `"CICSLocalFile"` | SDK file `LocalFile.ts`, interface `ILocalFileParms`, constant `CICS_CMCI_LOCAL_FILE` |
-| action group `"enable"` | function name `enableLocalFile`, CLI handler path, test file slug |
+| Input                   | Derived                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `"CICSLocalFile"`       | SDK file `LocalFile.ts`, interface `ILocalFileParms`, constant `CICS_CMCI_LOCAL_FILE` |
+| action group `"enable"` | function name `enableLocalFile`, CLI handler path, test file slug                     |
 
 #### 4. Templates (`templates/`)
 
@@ -179,12 +180,12 @@ Handlebars templates; one template typically produces one file per resource or p
 
 ### Shared vs Inline Definitions
 
-| Type | Where defined | When to use |
-|---|---|---|
-| Shared action | `actions` section | Same semantics across multiple resources (e.g. standard ENABLE) |
+| Type          | Where defined       | When to use                                                          |
+| ------------- | ------------------- | -------------------------------------------------------------------- |
+| Shared action | `actions` section   | Same semantics across multiple resources (e.g. standard ENABLE)      |
 | Inline action | Inside the resource | Resource-specific overrides (e.g. URIMap ENABLE sets `ENABLESTATUS`) |
-| Shared option | `options` section | Same option reused by multiple actions (e.g. `BUSY`) |
-| Inline option | Inside the action | One-off option for a single action |
+| Shared option | `options` section   | Same option reused by multiple actions (e.g. `BUSY`)                 |
+| Inline option | Inside the action   | One-off option for a single action                                   |
 
 ---
 
