@@ -20,7 +20,7 @@ import { execSync } from "child_process";
  * 2. Uses git to detect whether tracked files changed
  * 3. Fails if generation leaves the working tree dirty
  *
- * Usage: npm run check:generated
+ * Usage: pnpm run check:generated
  */
 
 class GeneratedFileChecker {
@@ -41,7 +41,7 @@ class GeneratedFileChecker {
     console.log("📦 Running generator against repository...");
 
     try {
-      execSync("npm run generate", {
+      execSync("pnpm run generate", {
         cwd: __dirname,
         stdio: "inherit",
       });
@@ -71,7 +71,7 @@ class GeneratedFileChecker {
       }
 
       console.log("\n💡 To fix this:");
-      console.log("  1. Run: cd codegen && npm run generate");
+      console.log("  1. Run: cd codegen && pnpm run generate");
       console.log("  2. Review the changes");
       console.log("  3. Commit the regenerated files\n");
       return false;
