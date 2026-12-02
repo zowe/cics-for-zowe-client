@@ -172,6 +172,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  cross-spawn: ^7.1.0
   linkify-it: ^5.0.2
   diff: ^8.0.3
   glob: ^13.0.6
@@ -257,8 +258,8 @@ importers:
         specifier: ^6.0.0
         version: 6.1.0(supports-color@7.2.0)(typescript@5.9.3)
       minimatch:
-        specifier: ^10.2.2
-        version: 10.2.6
+        specifier: ^11.0.1
+        version: 11.0.8
       prettier:
         specifier: ^3.5.2
         version: 3.9.10
@@ -372,8 +373,8 @@ importers:
         specifier: ^3.7.1
         version: 3.9.2(supports-color@7.2.0)
       adm-zip:
-        specifier: ^0.5.16
-        version: 0.5.18
+        specifier: ^0.6.1
+        version: 0.6.1
       copy-webpack-plugin:
         specifier: ^14.0.0
         version: 14.0.0(webpack@5.112.2)
@@ -2658,9 +2659,9 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  adm-zip@0.5.18:
-    resolution: {integrity: sha512-ufJnssQGbxzLNS1Ho9bCtX4rQKCCvoVuDLHoJyc3F9dOGDB4BkWs2Ci0kv53lqocAEQ/Cbi+I2XCsNYGqVYqng==}
-    engines: {node: '>=12.0'}
+  adm-zip@0.6.1:
+    resolution: {integrity: sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==}
+    engines: {node: '>=14.0'}
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -3137,8 +3138,8 @@ packages:
   create-require@1.1.1:
     resolution: {integrity: sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ==}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   css-blank-pseudo@7.0.1:
@@ -8618,7 +8619,7 @@ snapshots:
       chalk: 4.1.2
       cli-table3: 0.6.5
       comment-json: 4.2.5
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       dataobject-parser: 1.2.25
       dayjs: 1.11.13
       deepmerge-ts: 8.0.2
@@ -8732,7 +8733,7 @@ snapshots:
 
   acorn@8.19.0: {}
 
-  adm-zip@0.5.18: {}
+  adm-zip@0.6.1: {}
 
   agent-base@7.1.4: {}
 
@@ -9213,7 +9214,7 @@ snapshots:
 
   create-require@1.1.1: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -9619,7 +9620,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.10
       ajv: 6.15.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@7.2.0)
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -9669,7 +9670,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -12562,7 +12563,7 @@ snapshots:
       '@webpack-cli/serve': 3.0.1(webpack-cli@6.0.1)(webpack-dev-server@6.1.0)(webpack@5.112.2)
       colorette: 2.0.20
       commander: 12.1.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       envinfo: 7.21.0
       fastest-levenshtein: 1.0.16
       import-local: 3.2.0
