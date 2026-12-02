@@ -78,7 +78,6 @@ cics-for-zowe-client/
 │   ├── resourceSpecification.json        # Single source of truth
 │   ├── resourceSpecification.schema.json # Validates the spec
 │   ├── generate.ts                        # Main generator
-│   ├── check-generated.ts                 # CI validation script
 │   ├── templates/
 │   │   ├── sdk/
 │   │   │   ├── resource.file.hbs          # One file per resource
@@ -216,7 +215,6 @@ Validates the specification on every generator run:
 │ - deriveOptions(options): DerivedOption[]                         │
 │ - deriveParameters(options): DerivedParameter[]                   │
 │ - generateFromTemplate(template, output, context): void           │
-│ - renderTemplate(template, context): string                       │
 │ - ensureDir(path): void                                           │
 │ + runTests(): void                                                │
 └──────────────────────────────────────────────────────────────────┘

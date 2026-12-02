@@ -7,10 +7,7 @@
     "node": ">=22.15.0"
   },
   "scripts": {
-    "generate": "ts-node generate.ts",
-    "generate:direct": "ts-node generate.ts --direct",
-    "check:generated": "ts-node check-generated.ts",
-    "clean": "rimraf generated"
+    "generate": "ts-node generate.ts"
   },
   "devDependencies": {
     "@types/node": "^22.15.34",

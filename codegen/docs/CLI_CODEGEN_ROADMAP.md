@@ -637,7 +637,7 @@ block-beta
 ## 9. Migration Strategy
 
 Each phase follows the same safe migration sequence to avoid breaking the CI check
-(`pnpm run check:generated`) or the test suite:
+(re-running `pnpm run generate` must produce no diff) or the test suite:
 
 ```mermaid
 flowchart TD
@@ -649,7 +649,7 @@ flowchart TD
     F["5. Delete hand-written files\n   (they are now generated)"]
     G["Fix template until diff is clean\nor update the spec to match"]
     H["6. Run full test suite\n   packages/cli: pnpm test"]
-    I["7. Run pnpm run check:generated\n   — must pass with zero diff"]
+    I["7. Re-run pnpm run generate\n   — must produce zero diff"]
     J["8. Commit spec + templates +\n   generated files together"]
 
     A --> B --> C --> D --> E
@@ -681,7 +681,7 @@ others are not:
 A phase is complete when **all** of the following are true:
 
 - [x] `pnpm run generate` (inside `codegen/`) runs without error
-- [x] `pnpm run check:generated` passes with zero diff (generated files match committed files)
+- [x] Re-running `pnpm run generate` produces zero diff (generated files match committed files)
 - [x] All 12 affected unit tests inside `packages/cli/__tests__/__unit__/` pass with no new failures
 - [ ] `pnpm test` inside `packages/cli/` passes with no new failures (full suite — run before merge)
 - [ ] No file under `packages/cli/src/` or `packages/cli/__tests__/` (excluding the four static files listed in §2) is manually maintained
@@ -692,7 +692,7 @@ A phase is complete when **all** of the following are true:
 | Check | Result |
 |---|---|
 | `pnpm run generate` runs without error | ✅ |
-| `pnpm run check:generated` zero diff | ✅ |
+| Re-running `pnpm run generate` zero diff | ✅ |
 | `packages/cli` unit tests for enable/disable/open/close | ✅ 12 suites, 20 tests passing |
 | `enableUrimap` / `disableUrimap` SDK function names correct | ✅ |
 | `CicsCmciConstants.CICS_LOCAL_FILE_BUSY_VALUES` correct | ✅ |
