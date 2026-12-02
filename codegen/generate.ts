@@ -773,14 +773,6 @@ export class ResourceGenerator {
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
-  /** Render a template and return the result as a string without writing to disk */
-  private renderTemplate(templatePath: string, context: unknown): string {
-    const fullTemplatePath = path.join(this.templateDir, templatePath);
-    const templateContent = fs.readFileSync(fullTemplatePath, "utf-8");
-    const template = Handlebars.compile(templateContent);
-    return template(context);
-  }
-
   /**
    * Generate unit tests
    */

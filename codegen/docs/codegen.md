@@ -4,7 +4,7 @@
 
 1. Install dependencies: `pnpm install` (inside `codegen/`)
 2. Generate code: `pnpm run generate`
-3. Verify changes: `pnpm run check:generated`
+3. Verify: re-run `pnpm run generate` and confirm `git status` shows no further changes (generation is deterministic and writes straight into `packages/`)
 
 The generator reads `resourceSpecification.json` and produces SDK files, CLI files, utility files, and test files using Handlebars templates.
 
@@ -201,13 +201,7 @@ The top-level group definition template hardcodes `[LocalFileDefinition, UrimapD
 
 ### Automated Checks
 
-The CI pipeline verifies that generated files are up to date:
-
-1. CI runs `pnpm run check:generated`
-2. The script regenerates all files and compares them to the committed versions
-3. The check fails if any differences are found
-
-This prevents manual edits to generated files and ensures the specification and code stay in sync.
+Generation is deterministic and writes directly into `packages/`. To verify generated files are up to date, run `pnpm run generate` and assert that `git diff` is empty. This prevents manual edits to generated files and ensures the specification and code stay in sync.
 
 ### Git Workflow
 
@@ -221,7 +215,7 @@ This prevents manual edits to generated files and ensures the specification and 
 
 - Never manually edit files marked `⚠️ GENERATED FILE - DO NOT EDIT MANUALLY`
 - Always commit specification and generated files in the same commit
-- Run `pnpm run check:generated` before pushing
+- Re-run `pnpm run generate` before pushing and confirm there are no further changes
 
 ---
 
@@ -244,7 +238,7 @@ This prevents manual edits to generated files and ensures the specification and 
 - Ensure generated files were committed alongside the specification
 - Verify you are using the same Node.js version as CI
 - Check for platform line-ending differences (CRLF vs LF)
-- Run `pnpm run check:generated` locally to reproduce the failure
+- Run `pnpm run generate` locally and check `git diff` to reproduce the failure
 
 ### Template rendering errors
 
