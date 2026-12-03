@@ -1,5 +1,6 @@
 packages:
   - "packages/*"
+  - "codegen"
   - "packages/vsce/__tests__/__e2e__/resources/extender-extension"
 
 nodeLinker: hoisted

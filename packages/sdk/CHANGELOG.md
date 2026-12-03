@@ -2,6 +2,10 @@
 
 All notable changes to the IBM® CICS® Plug-in for Zowe CLI will be documented in this file.
 
+## Recent Changes
+
+- Enhancement: Exposes enable and disable methods for programs, libraries and URIMaps, generated using handlebars. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+
 ## `6.23.1`
 
 - BugFix: `putExpectParsedXml` and `postExpectParsedXml` now automatically set `Content-Type: application/xml` and `Content-Length` headers when a request body is present, ensuring PUT/POST actions (e.g. NEWCOPY) are not silently discarded by standards-compliant HTTP servers. [#700](https://github.com/zowe/cics-for-zowe-client/issues/700)
@@ -10,6 +14,8 @@ All notable changes to the IBM® CICS® Plug-in for Zowe CLI will be documented 
 
 - Enhancement: Exposes openlocalFile and closeLocalFile methods. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
 - Enhancement: Return results as well as errors, where some data is successfully retrieved. [#617](https://github.com/zowe/cics-for-zowe-client/issues/617)
+
+- Enhancement: Code generation using handlebars for open and close local files. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
 
 ## `6.18.0`
 
