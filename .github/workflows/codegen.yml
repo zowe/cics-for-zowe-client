@@ -1,0 +1,52 @@
+name: Codegen Check
+
+on:
+  push:
+    paths:
+      - codegen/**
+      - packages/**
+      - .github/workflows/codegen.yml
+    branches-ignore:
+      - main
+      - zowe-v?-lts
+      - next
+  pull_request:
+    paths:
+      - codegen/**
+      - packages/**
+      - .github/workflows/codegen.yml
+  workflow_dispatch:
+
+jobs:
+  codegen-up-to-date:
+    if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) && !contains(github.event.head_commit.message, '[ci skip]')
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Install pnpm
+      uses: pnpm/action-setup@v4
+
+    - name: Use Node.js LTS
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: lts/*
+        cache: 'pnpm'
+
+    - name: Install Dependencies
+      run: pnpm install --frozen-lockfile
+
+    - name: Run Codegen
+      run: pnpm run codegen
+
+    - name: Verify Generated Code Is Up To Date
+      run: |
+        if [ -n "$(git status --porcelain)" ]; then
+          echo "::error::Generated code is out of date. Run 'pnpm run codegen' and commit the changes."
+          git status --short
+          git --no-pager diff
+          exit 1
+        fi
+        echo "Generated code is up to date."
