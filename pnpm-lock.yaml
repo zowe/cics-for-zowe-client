@@ -304,7 +304,7 @@ importers:
   packages/cli:
     dependencies:
       '@zowe/cics-for-zowe-sdk':
-        specifier: 6.23.2
+        specifier: 6.23.3
         version: link:../sdk
       '@zowe/imperative':
         specifier: ^8.0.0
@@ -328,10 +328,10 @@ importers:
         specifier: ^0.0.40
         version: 0.0.40
       '@zowe/cics-for-zowe-explorer-api':
-        specifier: 6.23.2
+        specifier: 6.23.3
         version: link:../vsce-api
       '@zowe/cics-for-zowe-sdk':
-        specifier: 6.23.2
+        specifier: 6.23.3
         version: link:../sdk
       '@zowe/core-for-zowe-sdk':
         specifier: ^8.0.0
@@ -437,7 +437,7 @@ importers:
   packages/vsce-api:
     dependencies:
       '@zowe/cics-for-zowe-sdk':
-        specifier: ^6.23.2
+        specifier: ^6.23.3
         version: link:../sdk
       '@zowe/zowe-explorer-api':
         specifier: ^3.2.0
@@ -456,10 +456,10 @@ importers:
   packages/vsce/__tests__/__e2e__/resources/extender-extension:
     dependencies:
       '@zowe/cics-for-zowe-explorer-api':
-        specifier: ^6.23.2
+        specifier: ^6.23.3
         version: link:../../../../../vsce-api
       '@zowe/cics-for-zowe-sdk':
-        specifier: ^6.23.2
+        specifier: ^6.23.3
         version: link:../../../../../sdk
     devDependencies:
       '@types/node':
