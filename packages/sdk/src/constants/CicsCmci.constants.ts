@@ -192,6 +192,12 @@ export const CicsCmciConstants = {
   CICS_BUSY_VALUES: ["WAIT", "NOWAIT", "FORCE"],
 
   /**
+   * Valid BUSY parameter values for closing local files
+   * @deprecated Use {@link CicsCmciConstants.CICS_BUSY_VALUES} instead.
+   */
+  CICS_LOCAL_FILE_BUSY_VALUES: ["WAIT", "NOWAIT", "FORCE"],
+
+  /**
    * The CICS CMCI program
    */
   CICS_CMCI_PROGRAM: "CICSProgram",

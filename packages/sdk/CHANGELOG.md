@@ -4,7 +4,10 @@ All notable changes to the IBM® CICS® Plug-in for Zowe CLI will be documented 
 
 ## Recent Changes
 
-- Enhancement: Exposes enable and disable methods for programs, libraries and URIMaps, generated using handlebars. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+- Enhancement: Exposes `enableProgram`, `disableProgram`, `enableLibrary`, `disableLibrary`, `enableURIMap` and `disableURIMap` methods. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+- Enhancement: `enableLocalFile` and `disableLocalFile` are now implemented; previously they threw a "not yet implemented" error. `disableLocalFile` supports the `busy` parameter. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+- Enhancement: Added `CicsCmciConstants` entries for programs, URIMaps and libraries (`CICS_CMCI_PROGRAM`, `CICS_CMCI_LIBRARY`, `CICS_PROGRAM_*`, `CICS_URI_MAP_*`, `CICS_LIBRARY_*`), the `ProgramAction`, `URIMapAction` and `LibraryAction` types, and the `performAttributeUpdate` utility. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+- Enhancement: Added `CicsCmciConstants.CICS_BUSY_VALUES`, valid for all resources. `CicsCmciConstants.CICS_LOCAL_FILE_BUSY_VALUES` is retained but deprecated in favour of it. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
 
 ## `6.23.1`
 
@@ -14,8 +17,6 @@ All notable changes to the IBM® CICS® Plug-in for Zowe CLI will be documented 
 
 - Enhancement: Exposes openlocalFile and closeLocalFile methods. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
 - Enhancement: Return results as well as errors, where some data is successfully retrieved. [#617](https://github.com/zowe/cics-for-zowe-client/issues/617)
-
-- Enhancement: Code generation using handlebars for open and close local files. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
 
 ## `6.18.0`
 

@@ -17,7 +17,7 @@
    - [Phase 2 — Generic per-resource handler template](#phase-2--generic-per-resource-handler-template) ✅
    - [Phase 3 — Dynamic group definition children list](#phase-3--dynamic-group-definition-children-list) ✅
    - [Phase 4 — Bring open / close under codegen](#phase-4--bring-open--close-under-codegen) ✅
-   - [Phase 5 — Bring all remaining action groups under codegen](#phase-5--bring-all-remaining-action-groups-under-codegen)
+   - [Phase 5 — Bring all remaining action groups under codegen](#phase-5--bring-all-remaining-action-groups-under-codegen--in-progress) 🚧
    - [Phase 6 — i18n strings fully driven by spec](#phase-6--i18n-strings-fully-driven-by-spec)
    - [Phase 7 — Generic test templates for all patterns](#phase-7--generic-test-templates-for-all-patterns)
 5. [Template Inventory — Before & After](#5-template-inventory--before--after)
@@ -31,7 +31,10 @@
 
 ## 1. Current State Audit
 
-> **Updated after Phases 1–4 completion** — the table below reflects post-PR state.
+> **Updated to reflect Phases 1–4 plus the first part of Phase 5** (`CICSProgram` is now
+> modelled in the spec for `enable`, `disable`, `define`, `delete`, `discard`, `install`
+> and `refresh`). Run `pnpm run codegen` from the repo root to regenerate; CI
+> (`.github/workflows/codegen.yml`) fails if this produces a diff.
 
 ### What codegen owns (CLI) — after Phases 1–4
 
@@ -40,18 +43,22 @@
 | `src/common/LocalFileHandler.ts` | `cli/resource.handler.hbs` (Pattern A branch) | Shared multi-action handler for CICSLocalFile (Pattern A) |
 | `src/-strings-/en.ts` | `cli/en.ts.hbs` | Full i18n strings file (static template, spec-driven in Phase 6) |
 | `src/enable/Enable.definition.ts` | `cli/group.definition.hbs` | Dynamic children list — loops over spec imports |
-| `src/enable/localFile/LocalFile.definition.ts` | `cli/localfile.definition.hbs` | All names/aliases derived from spec |
+| `src/enable/localFile/LocalFile.definition.ts` | `cli/resource.definition.hbs` | All names/aliases derived from spec |
 | `src/enable/urimap/Urimap.definition.ts` | `cli/resource.definition.hbs` | ✨ **New** — generic definition template |
 | `src/enable/urimap/Urimap.handler.ts` | `cli/resource.handler.hbs` | ✨ **New** — generic Pattern B handler |
 | `src/disable/Disable.definition.ts` | `cli/group.definition.hbs` | Dynamic children list |
-| `src/disable/localFile/LocalFile.definition.ts` | `cli/localfile.definition.hbs` | All names/aliases derived from spec |
+| `src/disable/localFile/LocalFile.definition.ts` | `cli/resource.definition.hbs` | All names/aliases derived from spec |
 | `src/disable/urimap/Urimap.definition.ts` | `cli/resource.definition.hbs` | ✨ **New** |
 | `src/disable/urimap/Urimap.handler.ts` | `cli/resource.handler.hbs` | ✨ **New** |
 | `src/open/Open.definition.ts` | `cli/group.definition.hbs` | ✨ **New** — `open` group now codegen-owned |
-| `src/open/localFile/LocalFile.definition.ts` | `cli/localfile.definition.hbs` | ✨ **New** — replaces `OpenLocalFile.ts` |
+| `src/open/localFile/LocalFile.definition.ts` | `cli/resource.definition.hbs` | ✨ **New** — replaces `OpenLocalFile.ts` |
 | `src/close/Close.definition.ts` | `cli/group.definition.hbs` | ✨ **New** — `close` group now codegen-owned |
-| `src/close/localFile/LocalFile.definition.ts` | `cli/localfile.definition.hbs` | ✨ **New** — replaces `CloseLocalFile.ts` |
+| `src/close/localFile/LocalFile.definition.ts` | `cli/resource.definition.hbs` | ✨ **New** — replaces `CloseLocalFile.ts` |
+| `src/{enable,disable}/program/Program.{definition,handler}.ts` | `cli/resource.definition.hbs`, `cli/resource.handler.hbs` | ✨ **New** — `CICSProgram` (Pattern B) |
+| `src/{define,delete,discard,install,refresh}/program/Program.{definition,handler}.ts` | `cli/resource.definition.hbs`, `cli/resource.handler.hbs` | ✨ **New** — Program-only `cliOnly` actions (Phase 5, partial) |
 | **Tests** | | |
+| `__tests__/__unit__/<group>/program/Program.definition.unit.test.ts` | `tests/cli.resource.definition.unit.test.hbs` | ✨ **New** — every generated definition has a generated test |
+| `__tests__/__unit__/{enable,disable}/program/Program.handler.unit.test.ts` | `tests/cli.resource.handler.unit.test.hbs` | ✨ **New** — Pattern B handler test |
 | `__tests__/__unit__/enable/localFile/LocalFile.handler.unit.test.ts` | `tests/cli.shared.handler.unit.test.hbs` | Pattern A handler test |
 | `__tests__/__unit__/disable/localFile/LocalFile.handler.unit.test.ts` | `tests/cli.shared.handler.unit.test.hbs` | Pattern A handler test |
 | `__tests__/__unit__/open/localFile/LocalFile.handler.unit.test.ts` | `tests/cli.shared.handler.unit.test.hbs` | ✨ **New** |
@@ -65,16 +72,16 @@
 
 | File pattern | Action group | Notes |
 |---|---|---|
-| `src/define/*` | define | 5 resources: Bundle, Program, Transaction, 3× URIMap variants, WebService |
-| `src/delete/*` | delete | Program, Transaction, URIMap, WebService |
-| `src/discard/*` | discard | Program, Transaction, URIMap |
-| `src/install/*` | install | Program, Transaction, URIMap |
-| `src/refresh/*` | refresh | Program |
+| `src/define/*` (except `program/`) | define | Bundle, Transaction, 3× URIMap variants, WebService; plus `Define.definition.ts` (hand-written group, so `skipIfHandWritten` leaves it alone) |
+| `src/delete/*` (except `program/`) | delete | Transaction, URIMap, WebService; plus `Delete.definition.ts` |
+| `src/discard/*` (except `program/`) | discard | Transaction, URIMap; plus `Discard.definition.ts` |
+| `src/install/*` (except `program/`) | install | Transaction, URIMap; plus `Install.definition.ts` |
+| `src/refresh/Refresh.definition.ts` | refresh | Group definition only; `program/` is generated |
 | `src/get/*` | get | Generic resource handler |
 | `src/add-to-list/*` | add-to-list | CSDGroup |
 | `src/remove-from-list/*` | remove-from-list | CSDGroup |
-| `src/enable/urimap/Urimap.handler.unit.test.ts` | enable | Hand-written handler test; spy name aligned to generated handler |
-| `src/disable/urimap/Urimap.handler.unit.test.ts` | disable | Same |
+| `__tests__/__unit__/{enable,disable}/urimap/Urimap.handler.unit.test.ts` | enable / disable | Hand-written handler test; spy name aligned to generated handler |
+| `__tests__/__unit__/{define,delete,discard,install,refresh}/program/Program.handler.unit.test.ts` | various | Hand-written handler tests alongside generated Program handlers |
 
 ### Handler patterns observed in the codebase
 
@@ -113,7 +120,6 @@ graph TD
     Gen["generate.ts → generateCLI()"]
 
     subgraph templates["templates/cli/"]
-        T2["localfile.definition.hbs"]
         T3["resource.definition.hbs"]
         T4["resource.handler.hbs (Pattern A + B)"]
         T5["group.definition.hbs"]
@@ -140,7 +146,6 @@ graph TD
     Gen --> T4 --> O1
     Gen --> T6 --> O2
     Gen --> T5 --> O3
-    Gen --> T2 --> O4
     Gen --> T3 --> O4
     Gen --> T4 --> O5
 ```
@@ -187,7 +192,7 @@ flowchart LR
 
 **Delivered**:
 - `codegen/templates/cli/resource.definition.hbs` — new generic definition template
-- `codegen/templates/cli/localfile.definition.hbs` — updated to use spec context variables (no hardcoded names)
+- `codegen/templates/cli/localfile.definition.hbs` — interim step; since removed, `resource.definition.hbs` now covers CICSLocalFile too
 - `codegen/generate.ts` — new `generateCLI()` method with `CLIResourceEntry` context builder
 - `codegen/resourceSpecification.json` — `cliName`, `cliDir`, `cliClass`, `cliAliases`, `cliPositionalName` fields added to `CICSLocalFile` and `CICSURIMap`
 
@@ -261,8 +266,8 @@ flowchart LR
     OLD3["src/open/Open.definition.ts\n(hand-written — replaced)"]
     OLD4["src/close/Close.definition.ts\n(hand-written — replaced)"]
 
-    NEW1["src/open/localFile/LocalFile.definition.ts\n(generated by localfile.definition.hbs)"]
-    NEW2["src/close/localFile/LocalFile.definition.ts\n(generated by localfile.definition.hbs)"]
+    NEW1["src/open/localFile/LocalFile.definition.ts\n(generated by resource.definition.hbs)"]
+    NEW2["src/close/localFile/LocalFile.definition.ts\n(generated by resource.definition.hbs)"]
     NEW3["src/open/Open.definition.ts\n(generated by group.definition.hbs)"]
     NEW4["src/close/Close.definition.ts\n(generated by group.definition.hbs)"]
 
@@ -281,11 +286,25 @@ flowchart LR
 
 ---
 
-### Phase 5 — Bring all remaining action groups under codegen
+### Phase 5 — Bring all remaining action groups under codegen 🚧 IN PROGRESS
 
 **Goal**: Model `discard`, `install`, `define`, `delete`, `refresh`, `get`,
 `add-to-list`, and `remove-from-list` in `resourceSpecification.json` and delete
 all hand-written files in those directories.
+
+#### Progress so far
+
+`CICSProgram` now declares `DEFINE`, `DELETE`, `DISCARD`, `INSTALL` and `REFRESH` as inline
+actions flagged `cliOnly: true` (excluded from SDK generation), and `groupMeta` has entries
+for `define`, `delete`, `discard`, `install` and `refresh`. `CICSProgram/refresh` uses
+`sdkFunction: "programNewcopy"`. The corresponding `src/<group>/program/` definition,
+handler and definition-test files are generated. The group definition files for these
+groups remain hand-written (they also list Transaction/URIMap/etc.), so the generator
+skips them via `skipIfHandWritten`.
+
+Still to do: `CICSTransaction`, `CICSBundle`, `CICSWebService`, `CICSCSDGroup`, `CICSResource`
+(meta), URIMap `define`/`delete`/`discard`/`install`, URIMap define variants, and removal of the
+hand-written group definitions once every child is generated.
 
 #### Spec modelling work
 
@@ -425,10 +444,12 @@ but it eliminates the last category of manual edits to generated files.
 
 ---
 
-### Phase 7 — Generic test templates for all patterns
+### Phase 7 — Generic test templates for all patterns ✅ TEMPLATES DELIVERED
 
 **Goal**: Every generated `definition.ts` and `handler.ts` file has a corresponding
-generated unit test. This phase adds the two missing test templates.
+generated unit test. Both test templates are now in place; what remains is for the
+hand-written handler tests (e.g. `urimap`, `define/program`) to be deleted so that the
+generator can own them.
 
 #### Current test coverage by template
 
@@ -437,9 +458,9 @@ generated unit test. This phase adds the two missing test templates.
 | `tests/cli.resource.definition.unit.test.hbs` | Resource definition shape | Pattern A + B ✅ |
 | `tests/cli.shared.handler.unit.test.hbs` | `<Resource>Handler` (Pattern A) | Shared multi-action handler |
 | `tests/cli.group.definition.unit.test.hbs` | Group definition children count | Group definition |
-| _(missing)_ | Pattern B per-resource handler | Per-action handler |
+| `tests/cli.resource.handler.unit.test.hbs` | Pattern B per-resource handler | Per-action handler ✅ (written with `skipIfHandWritten`, so existing hand-written handler tests are preserved) |
 
-#### New templates
+#### Templates
 
 **`tests/cli.resource.handler.unit.test.hbs`** — Pattern B handler test:
 - Mocks the SDK function via `jest.spyOn`
@@ -480,7 +501,7 @@ block-beta
     end
 
     block:after["After (handler templates merged)"]:2
-        A2["localfile.definition.hbs\n(uses spec context vars ✅)"]
+        A2["localfile.definition.hbs\n(removed — superseded by resource.definition.hbs ✅)"]
         A3["resource.definition.hbs ✅\n(generic — all Pattern A + B)"]
         A4["resource.handler.hbs ✅\n(Pattern A + B merged ✅)"]
         A5["group.definition.hbs\n(dynamic children loop ✅)"]
@@ -570,8 +591,13 @@ flowchart TD
 
 ## 7. Spec Schema Extensions Required
 
-The following additions to `resourceSpecification.schema.json` (and the
-corresponding entries in `resourceSpecification.json`) are needed across phases:
+The following fields are needed across phases. **Status ✅ Done** means the field is
+present in `resourceSpecification.json` and consumed by `generate.ts`. Note that
+`resourceSpecification.schema.json` has **not yet** been updated to describe the CLI
+fields (`cli*`, `useSharedHandler`, `noCicsPlex`, `sdkFunction`, `cliOnly`, `extraPositionals`,
+`urimapVariant`, `getAction`) or the root `groupMeta` section. The schema does not set
+`additionalProperties: false`, so these are accepted but not validated or autocompleted.
+Bringing the schema in line is a follow-up.
 
 | Field | Location | Type | Required | Purpose | Status |
 |---|---|---|---|---|---|
@@ -583,7 +609,11 @@ corresponding entries in `resourceSpecification.json`) are needed across phases:
 | `identifier.useSharedHandler` | resource identifier | `boolean` | No | Signals Pattern A (shared handler) | ✅ Done |
 | `action.noCicsPlex` | action reference | `boolean` | No | Omit `cics-plex` option from this action's definition | ✅ Done |
 | `action.sdkFunction` | action reference | `string` | No | Explicit SDK function name override | ✅ Done |
-| `groupMeta.<group>` | root | `object` | No | Aliases, summary, description, stringsKey for a group | ✅ Done |
+| `action.cliOnly` | action reference | `boolean` | No | Generate for the CLI only; skip SDK function and SDK test generation | ✅ Done |
+| `action.extraPositionals` | action reference | `string[]` | No | Shared option names rendered as extra CLI positionals (e.g. `CSDGROUP`) | ✅ Done |
+| `action.urimapVariant` | action reference | `string` | No | Appends a variant suffix to the CLI name, class and directory | ✅ Done |
+| `action.getAction` | action reference | `boolean` | No | Marks the action as a `get`-style action in the CLI entry | ✅ Done |
+| `groupMeta.<group>` | root | `object` | No | Aliases, summary, description, stringsKey for a group (`enable`, `disable`, `open`, `close`, `define`, `delete`, `discard`, `install`, `refresh`) | ✅ Done |
 | `action.strings` | action reference | `object` | No | i18n strings for `(resource, action)` pair (Phase 6) | ⏳ Phase 6 |
 | `action.variants` | action reference | `string[]` | No | Sub-command variant names (URIMap define pattern) (Phase 5) | ⏳ Phase 5 |
 | `action.variantOptions` | action reference | `Record<string, string[]>` | No | Options per variant (Phase 5) | ⏳ Phase 5 |
@@ -637,19 +667,19 @@ block-beta
 ## 9. Migration Strategy
 
 Each phase follows the same safe migration sequence to avoid breaking the CI check
-(re-running `pnpm run generate` must produce no diff) or the test suite:
+(re-running `pnpm run codegen` must produce no diff) or the test suite:
 
 ```mermaid
 flowchart TD
     A["1. Write / update template\n   (no generator change yet)"]
     B["2. Update generator to render\n   the new template"]
-    C["3. Run pnpm run generate\n   in codegen/"]
+    C["3. Run pnpm run codegen\n   from the repo root"]
     D["4. Diff generated output vs\n   existing hand-written files\n   (should be identical or near-identical)"]
     E{"Diff clean?"}
     F["5. Delete hand-written files\n   (they are now generated)"]
     G["Fix template until diff is clean\nor update the spec to match"]
     H["6. Run full test suite\n   packages/cli: pnpm test"]
-    I["7. Re-run pnpm run generate\n   — must produce zero diff"]
+    I["7. Re-run pnpm run codegen\n   — must produce zero diff"]
     J["8. Commit spec + templates +\n   generated files together"]
 
     A --> B --> C --> D --> E
@@ -680,19 +710,19 @@ others are not:
 
 A phase is complete when **all** of the following are true:
 
-- [x] `pnpm run generate` (inside `codegen/`) runs without error
-- [x] Re-running `pnpm run generate` produces zero diff (generated files match committed files)
+- [x] `pnpm run codegen` (from the repo root) runs without error
+- [x] Re-running `pnpm run codegen` produces zero diff (generated files match committed files)
 - [x] All 12 affected unit tests inside `packages/cli/__tests__/__unit__/` pass with no new failures
 - [ ] `pnpm test` inside `packages/cli/` passes with no new failures (full suite — run before merge)
 - [ ] No file under `packages/cli/src/` or `packages/cli/__tests__/` (excluding the four static files listed in §2) is manually maintained
-- [ ] Adding a new resource to the spec and running `pnpm run generate` produces a fully functional CLI command with definition, handler, i18n strings, and unit tests — with zero manual edits required
+- [ ] Adding a new resource to the spec and running `pnpm run codegen` produces a fully functional CLI command with definition, handler, i18n strings, and unit tests — with zero manual edits required
 
 ### Phases 1–4 acceptance results
 
 | Check | Result |
 |---|---|
-| `pnpm run generate` runs without error | ✅ |
-| Re-running `pnpm run generate` zero diff | ✅ |
+| `pnpm run codegen` runs without error | ✅ |
+| Re-running `pnpm run codegen` zero diff | ✅ |
 | `packages/cli` unit tests for enable/disable/open/close | ✅ 12 suites, 20 tests passing |
 | `enableUrimap` / `disableUrimap` SDK function names correct | ✅ |
 | `CicsCmciConstants.CICS_LOCAL_FILE_BUSY_VALUES` correct | ✅ |

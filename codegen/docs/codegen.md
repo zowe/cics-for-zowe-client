@@ -2,9 +2,16 @@
 
 ## Quick Start
 
-1. Install dependencies: `pnpm install` (inside `codegen/`)
-2. Generate code: `pnpm run generate`
-3. Verify: re-run `pnpm run generate` and confirm `git status` shows no further changes (generation is deterministic and writes straight into `packages/`)
+1. Install dependencies: `pnpm install` (from the repo root)
+2. Generate code: `pnpm run codegen` (from the repo root)
+3. Verify: re-run `pnpm run codegen` and confirm `git status` shows no further changes (generation is deterministic and writes straight into `packages/`)
+
+### Scripts
+
+| Script              | Where to run | What it does                                                                 |
+| ------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `pnpm run codegen`  | Repo root    | Runs `pnpm --filter cics-codegen run generate`; this is the script CI uses   |
+| `pnpm run generate` | `codegen/`   | Runs `ts-node generate.ts` directly; equivalent to the root `codegen` script |
 
 The generator reads `resourceSpecification.json` and produces SDK files, CLI files, utility files, and test files using Handlebars templates.
 
@@ -37,11 +44,16 @@ The generator currently owns code in two packages:
 | `src/<group>/<resourceDir>/<Resource>.handler.ts`                             | `cli/resource.handler.hbs` (Pattern B only)                   |
 | `src/-strings-/en.ts`                                                         | `cli/en.ts.hbs`                                               |
 | `__tests__/__unit__/<group>/<resourceDir>/<Resource>.definition.unit.test.ts` | `tests/cli.resource.definition.unit.test.hbs` (Pattern A + B) |
-| `__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts`    | `tests/cli.shared.handler.unit.test.hbs` (Pattern A only)     |
+| `__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts`    | `tests/cli.shared.handler.unit.test.hbs` (Pattern A)          |
+| `__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts`    | `tests/cli.resource.handler.unit.test.hbs` (Pattern B)        |
 | `__tests__/__unit__/<group>/<Group>.definition.unit.test.ts`                  | `tests/cli.group.definition.unit.test.hbs`                    |
 
-Pattern A (`useSharedHandler: true`) — definition points at the shared `<Resource>Handler` in `src/common/`; no per-action handler file is generated. One shared handler handles all actions for the resource.
+Pattern A (`useSharedHandler: true`, currently `CICSLocalFile`) — definition points at the shared `<Resource>Handler` in `src/common/`; no per-action handler file is generated. One shared handler handles all actions for the resource.
 Pattern B — definition and handler are co-located in the same subdirectory.
+
+A resource only gets CLI output if it sets `cliName` or `useSharedHandler` in its `identifier` (currently `CICSLocalFile`, `CICSProgram` and `CICSURIMap`; `CICSLibrary` is SDK-only). Actions marked `cliOnly: true` (the Program `DEFINE`, `DELETE`, `DISCARD`, `INSTALL` and `REFRESH` actions) are generated for the CLI only and are skipped for the SDK.
+
+**Hand-written files are not overwritten.** SDK tests, group definitions, group definition tests and Pattern B handler tests are written with `skipIfHandWritten`: if the target file exists and lacks the `⚠️  GENERATED FILE - DO NOT EDIT MANUALLY` header, the generator logs `skipped (hand-written)` and leaves it alone. This is how hand-written group definitions such as `define/Define.definition.ts` coexist with generated `Program` files in the same group.
 
 ---
 
@@ -69,8 +81,8 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 ### Basic Workflow
 
 1. **Modify Specification**: Edit `resourceSpecification.json` to add or modify resources, actions, or options
-2. **Validate**: The JSON schema automatically validates your changes
-3. **Generate Code**: Run `pnpm run generate` to create files
+2. **Validate**: `resourceSpecification.json` references `resourceSpecification.schema.json` via `$schema`, so editors that support JSON Schema flag errors as you type (`generate.ts` itself does not run schema validation)
+3. **Generate Code**: Run `pnpm run codegen` (from the repo root) to create files
 4. **Review Changes**: Check the generated files in `packages/sdk/src/` and `packages/cli/src/`
 5. **Test**: Run tests to ensure generated code works correctly
 6. **Commit**: Commit both the specification and the generated files together
@@ -81,7 +93,7 @@ Pattern B — definition and handler are co-located in the same subdirectory.
 2. Specify the resource identifier (name, aliases, primary key, etc.)
 3. List actions for the resource (reference shared actions or define inline)
 4. Optionally add `additionalOptions` to include extra properties in the Parms interface
-5. Run `pnpm run generate`
+5. Run `pnpm run codegen`
 
 **Example — Program resource with ENABLE/DISABLE and a `csdGroup` option:**
 
@@ -137,13 +149,13 @@ The `snakeKey` and `constantName` fields let you control constant naming when th
 
 1. Define the action in the `actions` section with an identifier, description, verbs, and options
 2. Reference it by name in any relevant resource's `actions` array
-3. Run `pnpm run generate`
+3. Run `pnpm run codegen`
 
 ### Modifying Options
 
 1. Update the option definition in the `options` section
 2. Changes automatically propagate to all actions that reference that option
-3. Run `pnpm run generate`
+3. Run `pnpm run codegen`
 
 ---
 
@@ -163,7 +175,7 @@ Resources can also define actions and options inline for resource-specific behav
 
 #### 2. Schema (`resourceSpecification.schema.json`)
 
-Validates the specification: required fields, data types, reference validity.
+Describes the specification structure (required fields, data types, reference validity) for editor validation. It is not enforced by `generate.ts` and does not yet cover the CLI-specific fields.
 
 #### 3. Generator (`generate.ts`)
 
@@ -191,9 +203,9 @@ Handlebars templates; one template typically produces one file per resource or p
 
 ## Known Design Gaps
 
-### `group.definition.hbs` hardcodes its children list
+### Part of the CLI surface is still hand-written
 
-The top-level group definition template hardcodes `[LocalFileDefinition, UrimapDefinition]` as the children array. When a new resource is added to the spec its CLI definition is not automatically wired in — the template must be manually updated. The children list should instead be derived from the resources in the spec that have a CLI definition for that action group.
+The `get`, `add-to-list` and `remove-from-list` groups, the Transaction, Bundle, WebService and CSDGroup commands, and the URIMap `define`, `delete`, `discard` and `install` commands are not modelled in the spec. The group definitions for `define`, `delete`, `discard`, `install` and `refresh` are also hand-written because their `children` lists include those resources. `src/-strings-/en.ts` is rendered from a static template (`en.ts.hbs`) rather than from the spec. See [CLI_CODEGEN_ROADMAP.md](CLI_CODEGEN_ROADMAP.md) for the plan.
 
 ---
 
@@ -201,12 +213,12 @@ The top-level group definition template hardcodes `[LocalFileDefinition, UrimapD
 
 ### Automated Checks
 
-Generation is deterministic and writes directly into `packages/`. To verify generated files are up to date, run `pnpm run generate` and assert that `git diff` is empty. This prevents manual edits to generated files and ensures the specification and code stay in sync.
+The `Codegen Check` workflow (`.github/workflows/codegen.yml`) runs `pnpm run codegen` on pull requests and fails if `git status --porcelain` is non-empty. Generation is deterministic and writes directly into `packages/`, so this prevents manual edits to generated files and ensures the specification and code stay in sync.
 
 ### Git Workflow
 
 1. Modify `resourceSpecification.json`
-2. Run `pnpm run generate` locally
+2. Run `pnpm run codegen` locally
 3. Review changes with `git diff`
 4. Commit specification and generated files together
 5. Push — CI verifies they match
@@ -215,7 +227,7 @@ Generation is deterministic and writes directly into `packages/`. To verify gene
 
 - Never manually edit files marked `⚠️ GENERATED FILE - DO NOT EDIT MANUALLY`
 - Always commit specification and generated files in the same commit
-- Re-run `pnpm run generate` before pushing and confirm there are no further changes
+- Re-run `pnpm run codegen` before pushing and confirm there are no further changes
 
 ---
 
@@ -225,7 +237,7 @@ Generation is deterministic and writes directly into `packages/`. To verify gene
 
 - Ensure `resourceSpecification.json` was saved before generating
 - Check for JSON syntax errors
-- Verify schema validation passes
+- Check the spec against `resourceSpecification.schema.json` in your editor (the generator does not validate it)
 
 ### Schema validation errors
 
@@ -238,7 +250,7 @@ Generation is deterministic and writes directly into `packages/`. To verify gene
 - Ensure generated files were committed alongside the specification
 - Verify you are using the same Node.js version as CI
 - Check for platform line-ending differences (CRLF vs LF)
-- Run `pnpm run generate` locally and check `git diff` to reproduce the failure
+- Run `pnpm run codegen` locally and check `git diff` to reproduce the failure
 
 ### Template rendering errors
 

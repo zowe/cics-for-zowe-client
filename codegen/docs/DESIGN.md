@@ -20,14 +20,22 @@ The CICS Code Generation System is a template-based code generator that produces
 - **Template-Based Generation**: Handlebars templates for consistent code structure
 - **Multi-Package Support**: Generates code for the SDK and CLI packages
 - **Automated Testing**: Generates unit tests alongside implementation code
-- **CI Integration**: Automated validation that generated files match the specification
+- **CI Integration**: The `Codegen Check` GitHub workflow runs `pnpm run codegen` and fails if the working tree changes
+- **Hand-written Coexistence**: Files without the `GENERATED FILE - DO NOT EDIT MANUALLY` header are never overwritten by the group/test templates (see [`skipIfHandWritten`](#3-generator-generatets))
+
+### Running the Generator
+
+| Script | Run from | Effect |
+|---|---|---|
+| `pnpm run codegen` | repo root | `pnpm --filter cics-codegen run generate`; used by CI |
+| `pnpm run generate` | `codegen/` | `ts-node generate.ts` |
 
 ### Supported Packages
 
 | Package | Status |
 |---|---|
 | `packages/sdk` | Fully generated |
-| `packages/cli` | Partially generated — see [Known Design Gaps](#known-design-gaps) |
+| `packages/cli` | Partially generated — `enable`, `disable`, `open`, `close` fully; `define`, `delete`, `discard`, `install`, `refresh` for Program only — see [Known Design Gaps](#known-design-gaps) |
 | `packages/vsce` | Not yet in scope |
 
 ---
@@ -90,17 +98,20 @@ cics-for-zowe-client/
 │   │   ├── cli/
 │   │   │   ├── resource.definition.hbs    # Generic — covers Pattern A and Pattern B
 │   │   │   ├── resource.handler.hbs       # Pattern A (shared handler) and Pattern B (per-resource handler)
-│   │   │   ├── group.definition.hbs       # ⚠ Hardcoded children (see Design Gaps)
+│   │   │   ├── group.definition.hbs       # Children list driven by spec
 │   │   │   ├── strings.en.snippet.hbs
 │   │   │   └── en.ts.hbs
 │   │   └── tests/
 │   │       ├── sdk.resource.unit.test.hbs
 │   │       ├── cli.resource.definition.unit.test.hbs
-│   │       ├── cli.shared.handler.unit.test.hbs
+│   │       ├── cli.resource.handler.unit.test.hbs   # Pattern B handler test
+│   │       ├── cli.shared.handler.unit.test.hbs     # Pattern A handler test
 │   │       └── cli.group.definition.unit.test.hbs
+│   ├── package.json                       # `generate` script (ts-node generate.ts)
 │   └── docs/
-│       ├── codegen.md   # User guide
-│       └── DESIGN.md    # This document
+│       ├── codegen.md                     # User guide
+│       ├── DESIGN.md                      # This document
+│       └── CLI_CODEGEN_ROADMAP.md         # CLI ownership roadmap
 │
 └── packages/
     ├── sdk/
@@ -122,23 +133,20 @@ cics-for-zowe-client/
     │
     └── cli/
         ├── src/
+        │   ├── -strings-/en.ts              # ✅ Generated (static template)
         │   ├── common/
-        │   │   └── LocalFileHandler.ts      # ✅ Generated
-        │   ├── enable/
-        │   │   ├── Enable.definition.ts     # ✅ Generated
-        │   │   ├── localFile/
-        │   │   │   └── LocalFile.definition.ts  # ✅ Generated
-        │   │   └── urimap/                  # ✗ Not generated
-        │   ├── disable/
-        │   │   ├── Disable.definition.ts    # ✅ Generated
-        │   │   ├── localFile/
-        │   │   │   └── LocalFile.definition.ts  # ✅ Generated
-        │   │   └── urimap/                  # ✗ Not generated
-        │   ├── open/                        # ✗ Not generated (manually maintained)
-        │   └── close/                       # ✗ Not generated (manually maintained)
-        └── __tests__/__unit__/
-            ├── enable/                      # ✅ Generated
-            └── disable/                     # ✅ Generated
+        │   │   └── LocalFileHandler.ts      # ✅ Generated (Pattern A)
+        │   ├── enable/                      # ✅ Generated: group + localFile, program, urimap
+        │   ├── disable/                     # ✅ Generated: group + localFile, program, urimap
+        │   ├── open/                        # ✅ Generated: group + localFile
+        │   ├── close/                       # ✅ Generated: group + localFile
+        │   ├── define/                      # ◐ program generated; group + other resources hand-written
+        │   ├── delete/                      # ◐ program generated; group + other resources hand-written
+        │   ├── discard/                     # ◐ program generated; group + other resources hand-written
+        │   ├── install/                     # ◐ program generated; group + other resources hand-written
+        │   ├── refresh/                     # ◐ program generated; group hand-written
+        │   └── get/, add-to-list/, remove-from-list/   # ✗ Not generated (manually maintained)
+        └── __tests__/__unit__/              # Generated tests sit next to their generated sources
 ```
 
 ---
@@ -186,7 +194,7 @@ The specification is organised hierarchically:
 
 ### 2. JSON Schema Validator (`resourceSpecification.schema.json`)
 
-Validates the specification on every generator run:
+Referenced from `resourceSpecification.json` via `$schema`, so editors validate the spec as it is edited. `generate.ts` only does `JSON.parse` on the spec and does not run schema validation itself, so a spec that violates the schema may still fail later during derivation (e.g. `Action "X" not found in spec.actions`). The schema currently covers the SDK-facing structure only; the CLI fields (`cliName`, `cliDir`, `cliClass`, `cliAliases`, `cliPositionalName`, `useSharedHandler`, `noCicsPlex`, `sdkFunction`, `cliOnly`, `extraPositionals`, `urimapVariant`, `getAction`) and the root `groupMeta` section are not yet described in it. The schema checks:
 - Required fields are present
 - Data types are correct
 - Referenced shared actions and options exist
@@ -220,10 +228,12 @@ Validates the specification on every generator run:
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-`generateAll()` calls three sub-generators in sequence:
-1. `generateSDK()` — runs over all resources in the spec
-2. `generateCLI()` — currently only runs for `CICSLocalFile` and only for `enable`/`disable` action groups (see [Known Design Gaps](#known-design-gaps))
-3. `generateTests()` — generates SDK unit tests for all resources
+The generator is run as a script (`if (require.main === module)`) with `outputDir` set to `../packages`. `generateAll()` calls three sub-generators in sequence:
+1. `generateSDK()` — runs over all resources in the spec (actions marked `cliOnly` are excluded)
+2. `generateTests()` — generates SDK unit tests for all resources
+3. `generateCLI()` — runs over every resource that sets `cliName` or `useSharedHandler` on its identifier (`CICSLocalFile`, `CICSProgram`, `CICSURIMap`). Entries are grouped by action group (`groupMap`); for each group it renders the group definition, group test, and per-resource definition, handler and tests.
+
+`generateFromTemplate(..., skipIfHandWritten)` is used for group definitions, group tests, SDK tests and Pattern B handler tests. When the target file exists and has no `GENERATED FILE - DO NOT EDIT MANUALLY` header it is treated as hand-written and skipped.
 
 ### 4. Templates (`templates/`)
 
@@ -248,7 +258,7 @@ Each template is Handlebars (`.hbs`). The generator compiles a template once and
 | `cli/resource.definition.hbs` | A + B | `packages/cli/src/<group>/<resourceDir>/<Resource>.definition.ts` |
 | `cli/resource.handler.hbs` | A — `{{#if useSharedHandler}}` branch | `packages/cli/src/common/<Resource>Handler.ts` |
 | `cli/resource.handler.hbs` | B — `{{else}}` branch | `packages/cli/src/<group>/<resourceDir>/<Resource>.handler.ts` |
-| `cli/group.definition.hbs` | — | `packages/cli/src/<group>/<Group>.definition.ts` |
+| `cli/group.definition.hbs` | — | `packages/cli/src/<group>/<Group>.definition.ts` (children built from `imports[]`) |
 | `cli/en.ts.hbs` | — | `packages/cli/src/-strings-/en.ts` |
 
 Pattern A = `useSharedHandler: true` (CICSLocalFile) — definition points at the shared handler in `src/common/`; no per-action handler file is generated. One file handles all actions for the resource.
@@ -260,7 +270,8 @@ Pattern B = all other resources — definition and handler are co-located in the
 |---|---|
 | `tests/sdk.resource.unit.test.hbs` | `packages/sdk/__tests__/__unit__/<action>/<Action>.<resource>.unit.test.ts` |
 | `tests/cli.resource.definition.unit.test.hbs` | `packages/cli/__tests__/__unit__/<group>/<resourceDir>/<Resource>.definition.unit.test.ts` |
-| `tests/cli.shared.handler.unit.test.hbs` | `packages/cli/__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts` |
+| `tests/cli.shared.handler.unit.test.hbs` (Pattern A) | `packages/cli/__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts` |
+| `tests/cli.resource.handler.unit.test.hbs` (Pattern B) | `packages/cli/__tests__/__unit__/<group>/<resourceDir>/<Resource>.handler.unit.test.ts` |
 | `tests/cli.group.definition.unit.test.hbs` | `packages/cli/__tests__/__unit__/<group>/<Group>.definition.unit.test.ts` |
 
 ---
@@ -291,10 +302,11 @@ resourceSpecification.json
           │
           ├──▶ generateSDK()   — renders one file per resource
           │
-          ├──▶ generateCLI()   — renders LocalFile handler + enable/disable
-          │                       group and definition files only
+          ├──▶ generateTests() — renders one SDK test file per resource×action
           │
-          └──▶ generateTests() — renders one test file per resource×action
+          └──▶ generateCLI()   — for each CLI-enabled resource: shared handler,
+                                  en.ts, then per action group: group definition,
+                                  resource definitions, handlers and tests
 ```
 
 ### Property Derivation Example
@@ -399,11 +411,9 @@ Action entry in spec
 User         Generator      Specification    Templates     FileSystem
  │               │                │              │              │
  │ pnpm run       │                │              │              │
- │ generate      │                │              │              │
+ │ codegen       │                │              │              │
  ├──────────────▶│                │              │              │
  │               │ Load & Parse   │              │              │
- │               ├───────────────▶│              │              │
- │               │ Validate schema│              │              │
  │               ├───────────────▶│              │              │
  │               │◀───────────────┤              │              │
  │               │                │              │              │
@@ -456,7 +466,7 @@ User         Generator      Specification    Templates     FileSystem
 }
 ```
 
-2. Run `pnpm run generate`.
+2. Run `pnpm run codegen` (from the repo root).
 
 Generated SDK files:
 - `packages/sdk/src/resources/NewResource.ts`
@@ -464,7 +474,7 @@ Generated SDK files:
 - `packages/sdk/__tests__/__unit__/enable/Enable.newResource.unit.test.ts`
 - `packages/sdk/__tests__/__unit__/disable/Disable.newResource.unit.test.ts`
 
-> CLI files are **not** automatically generated for new resources until the CLI template gaps described below are resolved.
+> CLI files are only generated for resources that set `cliName` or `useSharedHandler` in their `identifier` (plus `cliDir`, `cliClass`, `cliAliases` and `cliPositionalName` as needed). Without those fields the resource is SDK-only, as `CICSLibrary` is today.
 
 ### Adding a New Shared Action
 
@@ -493,7 +503,7 @@ Generated SDK files:
 "actions": ["ENABLE", "DISABLE", "REFRESH"]
 ```
 
-3. Run `pnpm run generate`.
+3. Run `pnpm run codegen`.
 
 ### Adding a New Shared Option
 
@@ -514,7 +524,7 @@ Generated SDK files:
 
 2. Reference it by name in an action's `options` array.
 
-3. Run `pnpm run generate`.
+3. Run `pnpm run codegen`.
 
 ### Adding a New Template
 
@@ -528,18 +538,16 @@ Generated SDK files:
 
 > These are current limitations of the CLI generation layer. They are documented here as the authoritative record of what needs to change.
 
-### 1. Only `enable`, `disable`, `open`, and `close` action groups are owned by codegen
+### 1. Part of the CLI surface is still hand-written
 
-All four action groups (enable, disable, open, close) are now generated from the spec via `groupMap`. Adding a new action group requires adding it to `groupMeta` in the spec and ensuring the resources that participate in it declare the action.
+`enable`, `disable`, `open` and `close` are fully generated. `define`, `delete`, `discard`, `install` and `refresh` are modelled in the spec for `CICSProgram` only (as `cliOnly` actions); their other resources (Transaction, Bundle, WebService, URIMap variants) and their group definitions are hand-written. The `get`, `add-to-list` and `remove-from-list` groups are not modelled at all. Adding a group requires an entry in `groupMeta` and resources declaring the action.
 
-### 2. `group.definition.hbs` hardcodes its children list
+See [CLI_CODEGEN_ROADMAP.md](CLI_CODEGEN_ROADMAP.md), Phase 5.
 
-The template contains:
+### 2. Group definitions are skipped when hand-written
 
-```ts
-children: [LocalFileDefinition, UrimapDefinition],
-```
+The generated group definition builds `children` from the spec (`imports[]`), but for groups that still contain hand-written resources (`define`, `delete`, `discard`, `install`, `refresh`) the existing group file has no generated header, so `skipIfHandWritten` leaves it untouched. Hand-written resources must be wired into those group files manually until they are modelled in the spec.
 
-This cannot be derived from the spec at render time because each resource's CLI definition file may or may not exist yet (due to gap 1 and gap 2 above).
+### 3. i18n strings are not spec-driven
 
-**Target design**: pass a `children` array into the template context, built by the generator from the resources in the spec that have a CLI definition for the given action group. The template then iterates `{{#each children}}` to produce the imports and the `children` array.
+`src/-strings-/en.ts` is rendered from the static `en.ts.hbs` template. New resources or groups require manual edits to that template (see Roadmap Phase 6).
