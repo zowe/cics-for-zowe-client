@@ -106,7 +106,7 @@ jobs:
 
       - name: Install browsers
         run: pnpm --filter cics-extension-for-zowe exec playwright install --with-deps
-      
+
       - name: Install SDK
         run: |
           SDK_TARBALL=$(ls -1 $GITHUB_WORKSPACE/dist/zowe-cics-for-zowe-sdk-*.tgz | head -n 1)
@@ -115,7 +115,7 @@ jobs:
           npm init -y
           npm install "$SDK_TARBALL"
           node "$GITHUB_WORKSPACE/scripts/sdk-test.js"
-      
+
       - name: Install CLI
         run: |
           npm install -g @zowe/cli@zowe-v3-lts

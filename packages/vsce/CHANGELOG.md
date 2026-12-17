@@ -2,6 +2,10 @@
 
 All notable changes to the "cics-extension-for-zowe" extension will be documented in this file.
 
+## Recent Changes
+
+- BugFix: "Show in table view" is now only offered on resource nodes once they are known to have resources to display, and the filtered state of a node is now correctly updated when a filter is applied or cleared.
+
 ## `3.23.3`
 
 - Enhancement: Added the `zowe.cics.logLevel` setting (`off`, `trace`, `debug`, `info`, `warn`, `error`, `fatal`; default `info`) to control logging. The level is saved in your settings and takes effect immediately. Logs are now also written to `zowe.log` in the extension's log folder, or in a `cics` folder inside the Zowe custom logs folder (`zowe.files.logsFolder.path`) if one is set. The output channel no longer has the VS Code log level selector, so use the setting instead.
