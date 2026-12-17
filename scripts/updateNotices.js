@@ -58,8 +58,10 @@ async function updateNotices() {
     try {
       fs.writeFileSync(includedJsonPath, JSON.stringify({ packages: prodDeps }, null, 2));
       console.log(`Generating NOTICE for ${pkgRelPath} (${prodDeps.length} packages)...`);
+      // Use npx rather than pnpm dlx: dlx picks up the workspace "overrides" (e.g. glob@^14), which
+      // breaks noticeme's legacy transitive dependencies (read-package-json expects glob@7).
       childProcess.execSync(
-        `pnpm --package=@houdiniproject/noticeme dlx noticeme -u --included=.noticeme-included.json`,
+        `npx --yes --package=@houdiniproject/noticeme noticeme -u --included=.noticeme-included.json`,
         { cwd: pkgDir, stdio: "inherit" }
       );
     } finally {

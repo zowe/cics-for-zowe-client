@@ -3,7 +3,7 @@
   "displayName": "cics-extension-extender",
   "publisher": "Zowe",
   "description": "",
-  "version": "6.23.2",
+  "version": "6.23.3",
   "engines": {
     "vscode": "^1.100.0"
   },
@@ -35,14 +35,14 @@
     "@types/node": "22.x",
     "@types/vscode": "^1.100.0",
     "@vscode/vsce": "^3.6.0",
-    "@zowe/zowe-explorer-api": "^3.6.0",
+    "@zowe/zowe-explorer-api": "^3.7.0",
     "ts-loader": "^9.5.2",
     "typescript": "^5.8.3",
     "webpack": "^5.103.0",
     "webpack-cli": "^6.0.1"
   },
   "dependencies": {
-    "@zowe/cics-for-zowe-explorer-api": "^6.23.2",
-    "@zowe/cics-for-zowe-sdk": "^6.23.2"
+    "@zowe/cics-for-zowe-explorer-api": "^6.23.3",
+    "@zowe/cics-for-zowe-sdk": "^6.23.3"
   }
 }
