@@ -206,6 +206,12 @@ jobs:
     - name: Build Source
       run: pnpm run build
 
+    # Octorelease runs `pnpm exec vsce` only if vsce is on PATH, otherwise it falls back to
+    # `pnpm dlx vsce`, which downloads the deprecated "vsce" package. That package breaks under
+    # the workspace's glob override ("The "original" argument must be of type function").
+    - name: Add local binaries to PATH
+      run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+
     - uses: zowe-actions/octorelease@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
       env:
         GIT_COMMITTER_NAME: ${{ secrets.ZOWE_ROBOT_USER }}
