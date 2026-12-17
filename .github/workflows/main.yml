@@ -206,7 +206,7 @@ jobs:
     - name: Build Source
       run: pnpm run build
 
-    - uses: zowe-actions/octorelease@66d058b34b5148fba14601b9f425d035ebc9c59f # v1
+    - uses: zowe-actions/octorelease@4c0b55f3f2359df792c589209d570a0afad667a3 # v1 (zowe-actions/octorelease#218)
       env:
         GIT_COMMITTER_NAME: ${{ secrets.ZOWE_ROBOT_USER }}
         GIT_COMMITTER_EMAIL: ${{ secrets.ZOWE_ROBOT_EMAIL }}
