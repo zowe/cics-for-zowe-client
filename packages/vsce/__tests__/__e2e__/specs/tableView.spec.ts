@@ -11,10 +11,11 @@
 
 import { expect, test } from "@playwright/test";
 import {
+  clickTreeNode,
   constants,
-  findAndClickText,
   findAndClickTreeItem,
   getResourceInspector,
+  getTreeItem,
   prepareZoweExplorerView,
   resetWiremock,
   resetZoweExplorerView,
@@ -61,13 +62,19 @@ test.describe("Table View tests", async () => {
     await findAndClickTreeItem(page, constants.CICSPLEX_NAME);
     await findAndClickTreeItem(page, constants.REGION_NAME);
     await findAndClickTreeItem(page, "Programs");
-    await findAndClickTreeItem(page, constants.PROGRAM_1_NAME);
-    
-    // Click the "View in table" button (icon button in tree)
-    const programsTreeItem = page.getByRole("treeitem", { name: "Programs" });
-    await programsTreeItem.click({ button: "right" });
+
+    await expect(getTreeItem(page, constants.PROGRAM_1_NAME)).toBeVisible();
+    const programsItem = getTreeItem(page, "Programs", false);
+    await expect(programsItem.getByRole("button", { name: "View in table", exact: true })).toBeVisible();
+
+    const viewInTableMenuItem = page.getByRole("menuitem", { name: "View in table", exact: true });
+    await expect(async () => {
+      await page.keyboard.press("Escape");
+      await clickTreeNode(page, "Programs", "right");
+      await expect(viewInTableMenuItem).toBeVisible({ timeout: 1500 });
+    }).toPass({ timeout: 15000 });
     await page.waitForTimeout(200);
-    await findAndClickText(page, "View in table");
+    await viewInTableMenuItem.click();
     
     // Wait for table view to load
     await page.waitForTimeout(1000);

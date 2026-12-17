@@ -158,9 +158,10 @@ export const findAndClickTreeItem = async (
   label: string,
   button: "left" | "right" | "middle" = "left",
   esc: boolean = true,
-  timeout: number = 5000
+  timeout: number = 5000,
+  exact: boolean = true
 ) => {
-  const itm = getTreeItem(page, label);
+  const itm = getTreeItem(page, label, exact);
   await expect(itm).toBeVisible({ timeout });
   await expect(itm).toHaveText(label, { timeout });
   if (esc) {
