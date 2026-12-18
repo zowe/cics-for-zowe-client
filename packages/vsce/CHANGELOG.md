@@ -2,7 +2,7 @@
 
 All notable changes to the "cics-extension-for-zowe" extension will be documented in this file.
 
-## Recent Changes
+## `3.23.4`
 
 - BugFix: "Show in table view" is now only offered on resource nodes once they are known to have resources to display, and the filtered state of a node is now correctly updated when a filter is applied or cleared.
 
