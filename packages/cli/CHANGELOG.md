@@ -2,6 +2,11 @@
 
 All notable changes to the IBM® CICS® Plug-in for Zowe CLI will be documented in this file.
 
+## Recent Changes
+
+- Enhancement: Added `enable program`, `disable program`, `enable CICSLocalFile` and `disable CICSLocalFile` commands. `disable CICSLocalFile` supports the `--busy` option. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+- Enhancement: Added the `--cics-plex` option to the `enable urimap` and `disable urimap` commands. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)
+
 ## `6.22.0`
 
 - Enhancement: Add open and close local file operations. [#241](https://github.com/zowe/cics-for-zowe-client/issues/241)

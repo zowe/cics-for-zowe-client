@@ -9,6 +9,7 @@
   "repository": "https://github.com/zowe/cics-for-zowe-client",
   "workspaces": [
     "packages/*",
+    "codegen",
     "packages/vsce/__tests__/__e2e__/resources/extender-extension"
   ],
   "scripts": {
@@ -20,6 +21,7 @@
     "test:system": "pnpm run validate:system-tests && pnpm -r run test:system",
     "test:unit": "pnpm -r run test:unit",
     "test:e2e": "pnpm --filter cics-extension-for-zowe run test:e2e",
+    "codegen": "pnpm --filter cics-codegen run generate",
     "lint": "eslint --ignore-pattern packages --ignore-pattern scripts && pnpm -r run lint",
     "lintErrors": "pnpm -r run lintErrors",
     "prepare": "husky install",
